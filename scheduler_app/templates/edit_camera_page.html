@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="col d-flex flex-column h-sm-100">
+    <main class="row overflow-auto">
+        <div class="col pt-4" style="min-height: 100vh; width: 50vw;">
+            <div class="container d-flex align-items-center justify-content-center" style="width: 100vw; min-height: 100%; text-align: center;">
+                <div class="container justify-content-center p-3" style="height: 50vh; min-height: 350px; width: 25vw; min-width: 250px;">
+                    <div class="container d-flex align-items-center justify-content-center" style="width: 100%; min-height: 100%; text-align: center;">
+                        <div class="container justify-content-center p-3">
+                            <h2 >CAMERA DETAILS</h2>
+                            <form class="px-4" action="{% url 'edit_camera_page' id=camera_data.0.0 %}" method="post">
+                                {% csrf_token %}
+                                <input class="form-control mt-3 login-input" type="text" value="{{ camera_data.0.1 }}" name="name" placeholder="Name" aria-label="Name" required>
+                                <input class="form-control mt-2 login-input" type="text" value="{{ camera_data.0.2}}" name="url" placeholder="URL" aria-label="URL" required>
+                                <select class="form-select mt-2" name="status" required>
+                                    <option value="" disabled selected value hidden>Status</option>
+                                    <option value=1 {% if camera_data.0.3 == '1' %} selected {% endif %}>Active</option>
+                                    <option value=0 {% if camera_data.0.3 == '0' %} selected {% endif %}>Inactive</option>
+                                </select>
+                                <button class="btn btn-primary mt-3">SAVE CHANGES</button>
+                            </form> 
+                        </div>
+                    </div> 
+                </div>
+            </div>
+            
+        </div>
+    </main>
+</div>
+<script>
+    $(document).ready(function(){
+    });
+</script>
+{% endblock content %}

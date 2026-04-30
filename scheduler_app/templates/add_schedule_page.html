@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="col d-flex flex-column h-sm-100">
+    <main class="row overflow-auto">
+        <div class="col pt-4" style="min-height: 100vh; width: 50vw;">
+            <div class="container d-flex align-items-center justify-content-center" style="width: 100vw; min-height: 100%; text-align: center;">
+                <div class="container justify-content-center p-3" style="height: 50vh; min-height: 350px; width: 25vw; min-width: 250px;">
+                    <div class="container d-flex align-items-center justify-content-center" style="width: 100%; min-height: 100%; text-align: center;">
+                        <div class="container justify-content-center p-3">
+                            <h2 >SCHEDULE DETAILS</h2>
+                            <form class="" action="{% url 'add_schedule_page' %}" method="post">
+                                {% csrf_token %}
+                                <input class="form-control mt-2 login-input" name="date" id="datepicker" type="date" required>
+                                <label for="from_timepicker" class="mt-2">FROM</label>
+                                <input class="form-control mt-2 login-input" name="from_time" id="from_timepicker" type="time" required>
+                                <label for="to_timepicker" class="mt-2">TO</label>
+                                <input class="form-control mt-2 login-input" name="to_time" id="to_timepicker" type="time" required>
+                                <select class="form-select mt-2" name="room" required>
+                                    <option value="" disabled selected value hidden> SELECT ROOM</option>
+                                    {% for r in room_data %}
+                                        <option value="{{ r.0 }}">{{ r.1 }}</option>
+                                    {% endfor %}
+                                </select>
+                                <button class="btn btn-primary mt-3">ADD</button>
+                            </form> 
+                        </div>
+                    </div> 
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.18.1/moment.min.js"></script>
+<script>
+    $(document).ready(function(){
+        var now = new Date();
+        var month = (now.getMonth() + 1);               
+        var day = now.getDate();
+        if (month < 10) 
+            month = "0" + month;
+        if (day < 10) 
+            day = "0" + day;
+        var today = now.getFullYear() + '-' + month + '-' + day;
+        $('#datepicker').val(today);
+    });
+
+    $("#from_timepicker").change(function(){
+        if(($("#to_timepicker").val().length == 0)){
+            var from_timepicker_val = $(this).val();
+            var to_hour = from_timepicker_val.split(":")[0]
+            var to_minute = from_timepicker_val.split(":")[1]
+
+            if((parseInt(to_minute) + 1) > 59){
+                to_hour = parseInt(to_hour) + 1;
+                if((parseInt(to_hour)) > 23){
+                    to_hour = '00';
+                }
+                to_minute = '00';
+            }
+            else{
+                to_minute = parseInt(to_minute) + 1;
+            }
+
+            if(to_minute.toString().length < 2){
+                to_minute = "0" + to_minute.toString();
+            }
+            
+            $("#to_timepicker").val(to_hour.toString() + ":" + to_minute.toString());
+            var check_to_time = moment($("#to_timepicker").val(), 'HH:mm');
+            var check_from_time = moment($("#from_timepicker").val(), 'HH:mm');
+        }
+
+        else{
+            if($("#to_timepicker").val() < $("#from_timepicker").val()){
+                var from_timepicker_val = $(this).val();
+                var to_hour = from_timepicker_val.split(":")[0]
+                var to_minute = from_timepicker_val.split(":")[1]
+                if((parseInt(to_minute) + 1) > 59){
+                    to_hour = parseInt(to_hour) + 1;
+                    if((parseInt(to_hour)) > 23){
+                        to_hour = '00';
+                    }
+                    to_minute = '00';
+                }
+                else{
+                    to_minute = parseInt(to_minute) + 1;
+                }
+
+                if(to_minute.toString().length < 2){
+                    to_minute = "0" + to_minute.toString();
+                }
+                
+                $("#to_timepicker").val(to_hour.toString() + ":" + to_minute.toString());
+                var check_to_time = moment($("#to_timepicker").val(), 'HH:mm');
+                var check_from_time = moment($("#from_timepicker").val(), 'HH:mm');
+            }
+        }
+    });
+
+    $("#to_timepicker").change(function(){
+        if(($("#from_timepicker").val().length == 0)){
+            var from_timepicker_val = $(this).val();
+            var to_hour = from_timepicker_val.split(":")[0]
+            var to_minute = from_timepicker_val.split(":")[1]
+            if((parseInt(to_minute) - 1) > 59){
+                to_hour = parseInt(to_hour) - 1;
+                if((parseInt(to_hour)) > 23){
+                    to_hour = '00';
+                }
+                to_minute = '00';
+            }
+            else{
+                to_minute = parseInt(to_minute) - 1;
+            }
+
+            if(to_minute.toString().length < 2){
+                to_minute = "0" + to_minute.toString();
+            }
+            
+            $("#from_timepicker").val(to_hour.toString() + ":" + to_minute.toString());
+            var check_to_time = moment($("#to_timepicker").val(), 'HH:mm');
+            var check_from_time = moment($("#from_timepicker").val(), 'HH:mm');
+        }
+
+        else{
+            if($("#to_timepicker").val() < $("#from_timepicker").val()){
+                var from_timepicker_val = $(this).val();
+                var to_hour = from_timepicker_val.split(":")[0]
+                var to_minute = from_timepicker_val.split(":")[1]
+                if((parseInt(to_minute) - 1) > 59){
+                    to_hour = parseInt(to_hour) - 1;
+                    if((parseInt(to_hour)) > 23){
+                        to_hour = '00';
+                    }
+                    to_minute = '00';
+                }
+                else{
+                    to_minute = parseInt(to_minute) - 1;
+                }
+
+                if(to_minute.toString().length < 2){
+                    to_minute = "0" + to_minute.toString();
+                }
+                
+                $("#from_timepicker").val(to_hour.toString() + ":" + to_minute.toString());
+                var check_to_time = moment($("#to_timepicker").val(), 'HH:mm');
+                var check_from_time = moment($("#from_timepicker").val(), 'HH:mm');
+            }
+        }
+    });
+
+
+
+
+</script>
+{% endblock content %}

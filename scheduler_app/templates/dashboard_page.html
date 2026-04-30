@@ -1,0 +1,206 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- <div class="container d-flex align-items-center justify-content-center" style="text-align: center;">
+    <div class="container justify-content-center p-3" style="height: 50vh; min-height: 350px; width: 25vw; min-width: 250px; border: 2px solid gray; border-radius: 20px;">
+        <div class="container d-flex align-items-center justify-content-center" style="width: 100%; min-height: 100%; text-align: center;">
+            <div class="container justify-content-center p-3">
+                <h2 >DASHBOARD</h2>
+            </div>
+        </div> 
+    </div>
+</div> -->
+<div class="col d-flex flex-column h-sm-100">
+    <main class="row overflow-auto">
+        <div class="col pt-4" style="min-height: 100vh; width: 50vw;">
+            <!-- <div class="row col-lg-12 d-flex justify-content-between">
+                <div class="col-lg-3 col-md-12 col-sm-12 mb-2">
+                    <a class="btn btn-primary" href="#" title="Add Room"><i class="fa-solid fa-plus"></i></a>
+                </div>
+                <form class="d-flex col-lg-4 col-md-12 col-sm-12" method="post" action="#">
+                    {% csrf_token %}
+                    <input class="form-control me-2" type="date" placeholder="Date" aria-label="Date">
+                    <button class="btn btn-outline-primary" type="submit">Search</button>
+                </form>
+            </div>    -->
+            <div class="row p-3 mb-1">
+                
+            </div>
+            <div class="d-flex col-lg-12 col-md-12 col-sm-12 px-3">
+                <!-- <form class="d-flex col-lg-6 col-md-12 col-sm-12" method="post" action="#">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-1">
+                            <label for="from_datepicker" class="col-form-label">From:</label>
+                        </div>
+                        <div class="col-4">
+                            <input class="form-control mx-2" id="from_datepicker" type="date" required>
+                        </div>
+                        <div class="col-1">
+                            <label for="to_datepicker" class="col-form-label">&nbsp;&nbsp;To:</label>
+                        </div>
+                        <div class="col-4">
+                            <input class="form-control mx-2" id="to_datepicker" type="date" required>
+                        </div>
+                        <div class="col-2">
+                            <button class="btn btn-outline-primary" type="submit">Filter</button>
+                        </div>
+                    </div>
+                </form> -->
+            </div>
+            <div class="row col-lg-12 col-md-12 col-sm-12 px-3">
+                <div id="daily_usage_chart"></div>
+            </div>
+            <div class="row col-lg-12 col-md-12 col-sm-12 px-3 mt-5 mb-5 justify-content-center">
+                <div class="row col-lg-6 col-md-12 col-sm-12">
+                    <div id="consumed_per_month_chart"></div>
+                </div>
+                <div class="row col-lg-6 col-md-12 col-sm-12">                
+                    <div id="consumption_variance_chart" style="text-align: center;"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+
+{{ dashboard_power_usage|json_script:"dashboard-power-usage-data" }}
+<script id="dashboard-power-usage-data" type="application/json"></script>
+
+{{ dashboard_consumed_per_month|json_script:"dashboard-consumed-per-month-data" }}
+<script id="dashboard-consumed-per-month-data" type="application/json"></script>
+<script>
+
+    const dashboard_power_usage_obj = JSON.parse(document.getElementById('dashboard-power-usage-data').textContent);
+
+    var jsonify = res => res.json();
+    var dataFetch = dashboard_power_usage_obj
+    var schemaFetch = fetch(
+    "https://s3.eu-central-1.amazonaws.com/fusion.store/ft/schema/line-chart-with-time-axis-schema.json"
+    ).then(jsonify);
+
+    Promise.all([dataFetch, schemaFetch]).then(res => {
+    const data = res[0];
+    const schema = res[1];
+    schema[1]['name'] = "Daily Consumption (Watts)";
+    // First we are creating a DataStore
+    const fusionDataStore = new FusionCharts.DataStore();
+    // After that we are creating a DataTable by passing our data and schema as arguments
+    const fusionTable = fusionDataStore.createDataTable(data, schema);
+
+        $("document").ready(function() {
+            $("#daily_usage_chart").insertFusionCharts({
+            type: "timeseries",
+            width: "100%",
+            height: "400",
+            dataFormat: "json",
+            dataSource: {
+                data: fusionTable,
+                chart: {
+                    // theme: "fusion",
+                    // bgColor: "#FFF6C3",
+                    // showBorder: "1",
+                    // borderColor: "#B31312",
+                    // borderThickness: "5",
+                    // borderAlpha: "100",
+                    // usePlotGradientColor: "1",
+                    // plotGradientColor: "#B31312",
+                    // palettecolors: "#400000, #850000, #B31312"
+                },
+                caption: {
+                text: "Daily Consumption"
+                },
+                subcaption: {
+                text: "Electricity"
+                },
+            }
+            });
+        });
+
+    });
+
+    const chartConfigs = {
+        width: "100%",
+        height: "300",
+        dataFormat: "json",
+        dataSource: {
+            "chart": {
+                "theme": "fusion",
+                // "bgColor": "#FFF6C3",
+                // "showBorder": "1",
+                // "borderColor": "#B31312",
+                // "borderThickness": "5",
+                // "borderAlpha": "100",
+                // "usePlotGradientColor": "1",
+                // "plotGradientColor": "#B31312",
+                // "palettecolors": "#400000, #850000, #B31312"
+            }
+        }
+    }
+
+    const dashboard_consumed_per_month_obj = JSON.parse(document.getElementById('dashboard-consumed-per-month-data').textContent);
+
+    chartConfigs.type = "column2d";
+    chartConfigs.dataSource.chart.caption = "Monthly Consumption (Current Year)";
+    chartConfigs.dataSource.chart.xAxisName = "Month";
+    chartConfigs.dataSource.chart.yAxisName = "Monthly Total (Watts)";
+    chartConfigs.dataSource.data = dashboard_consumed_per_month_obj
+    $("#consumed_per_month_chart").insertFusionCharts(chartConfigs);
+
+    // $("#consumed_per_month_chart1").insertFusionCharts(chartConfigs);
+    $("#consumption_variance_chart").insertFusionCharts({
+        type: "angulargauge",
+        width: "300",
+        height: "300",
+        dataFormat: "json",
+        dataSource: {
+            chart: {
+            caption: "Energy Consumption Variance\n(Current Month)",
+            lowerlimit: "0",
+            upperlimit: "100",
+            showvalue: "1",
+            numbersuffix: "%",
+            theme: "candy",
+            showtooltip: "0"
+            },
+            colorrange: {
+            color: [
+                {
+                minvalue: "0",
+                maxvalue: "50",
+                code: "#DDBBE1"
+                },
+                {
+                minvalue: "50",
+                maxvalue: "75",
+                code: "#A076C6"
+                },
+                {
+                minvalue: "75",
+                maxvalue: "100",
+                code: "#392471"
+                }
+            ]
+            },
+            dials: {
+            dial: [
+                {
+                value: "{{ dashboard_variance_usage_month_now }}"
+                }
+            ]
+            }
+        }
+    });
+
+    $(document).ready(function(){
+        var now = new Date();
+        var month = (now.getMonth() + 1);               
+        var day = now.getDate();
+        if (month < 10) 
+            month = "0" + month;
+        if (day < 10) 
+            day = "0" + day;
+        var today = now.getFullYear() + '-' + month + '-' + day;
+        $('#from_datepicker').val(today);
+        $('#to_datepicker').val(today);
+    });
+</script>
+{% endblock content %}
